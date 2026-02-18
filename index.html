@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-SPORT | Premium Elite Gear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f9fafb; scroll-behavior: smooth; overflow-x: hidden; }
+        
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .marquee { display: flex; gap: 2rem; animation: scroll 20s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .product-card { background: white; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-radius: 12px; overflow: hidden; position: relative; }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+
+        #cart-sidebar { transition: transform 0.4s ease-in-out; transform: translateX(100%); }
+        #cart-sidebar.open { transform: translateX(0); }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 10px; }
+
+        #toast { display: none; position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+    <nav class="sticky top-0 z-50 bg-zinc-900/95 backdrop-blur-md text-white px-8 py-4 flex justify-between items-center border-b border-zinc-800 shadow-xl">
+        <div class="text-2xl font-black italic tracking-tighter text-orange-500">Спорт-Товар</div>
+        <div class="hidden md:flex gap-10 text-[11px] uppercase font-bold tracking-[0.2em]">
+            <a href="#" class="hover:text-orange-500 transition">Каталог</a>
+            <a href="#trainers" class="hover:text-orange-500 transition">Команда</a>
+            <a href="#reviews" class="hover:text-orange-500 transition">Отзывы</a>
+        </div>
+        <div class="flex items-center gap-6">
+            <button onclick="openCallback()" class="hidden sm:block text-[10px] font-bold border-2 border-orange-500 px-4 py-2 hover:bg-orange-500 transition">СВЯЗАТЬСЯ</button>
+            <div class="relative cursor-pointer hover:scale-110 transition" onclick="toggleCart()">
+                <i class="fa-solid fa-cart-shopping text-xl text-orange-500"></i>
+                <span id="cart-count" class="absolute -top-2 -right-2 bg-white text-zinc-900 text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-black border-2 border-zinc-900">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div id="cart-overlay" class="fixed inset-0 bg-black/60 z-[55] hidden opacity-0 transition-opacity" onclick="toggleCart()"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-sm bg-white z-[60] shadow-2xl p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-2xl font-black uppercase tracking-tighter italic">Корзина</h2>
+            <button onclick="toggleCart()" class="text-zinc-400 hover:text-black transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+        </div>
+        <div id="cart-items-list" class="flex-1 overflow-y-auto space-y-4">
+            <p class="text-zinc-400 italic text-center py-10">Тут пока пусто...</p>
+        </div>
+        <div class="border-t border-zinc-100 pt-6 mt-6">
+            <div class="flex justify-between font-black text-xl uppercase mb-6">
+                <span>Итого:</span>
+                <span id="cart-total">0 ₽</span>
+            </div>
+            <button class="w-full bg-zinc-900 text-white py-4 font-black uppercase tracking-widest hover:bg-orange-600 transition shadow-lg">Оформить заказ</button>
+        </div>
+    </div>
+
+    <div id="callback-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80" onclick="closeCallback()"></div>
+        <div class="relative bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-3xl font-black uppercase mb-4 italic">Есть вопросы?</h2>
+            <p class="text-zinc-500 mb-6 text-sm leading-relaxed">Оставьте номер телефона, и наш эксперт перезвонит вам в течение 10 минут.</p>
+            <input type="text" placeholder="Ваше имя" class="w-full bg-zinc-50 border border-zinc-200 p-4 rounded-xl mb-4 focus:ring-2 focus:ring-orange-500 outline-none transition">
+            <input type="tel" placeholder="+7 (___) ___-__-__" class="w-full bg-zinc-50 border border-zinc-200 p-4 rounded-xl mb-6 focus:ring-2 focus:ring-orange-500 outline-none transition">
+            <button class="w-full bg-orange-600 text-white py-4 font-black uppercase tracking-widest rounded-xl hover:bg-zinc-900 transition shadow-xl">Жду звонка</button>
+        </div>
+    </div>
+
+    <header class="relative h-[650px] bg-black flex items-center px-10 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
+        <img src="slider-hard-sport.jpg" class="absolute inset-0 w-full h-full object-cover opacity-40 scale-110" alt="Gym">
+        <div class="relative z-20 max-w-4xl reveal active">
+            <span class="text-orange-500 font-black tracking-[0.4em] uppercase text-xs mb-4 block">Professional Fitness Store</span>
+            <h1 class="text-white text-6xl md:text-9xl font-black uppercase leading-[0.8] mb-10 italic">
+                ТВОЯ <span class="text-orange-500">СИЛА</span> <br> ВНУТРИ
+            </h1>
+            <div class="flex flex-wrap gap-4">
+                <button class="bg-orange-600 text-white px-12 py-5 font-black uppercase text-xs tracking-widest hover:bg-white hover:text-orange-600 transition shadow-2xl">В КАТАЛОГ</button>
+                <button onclick="openCallback()" class="border-2 border-white text-white px-12 py-5 font-black uppercase text-xs tracking-widest hover:bg-white hover:text-black transition">КОНСУЛЬТАЦИЯ</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-orange-600 overflow-hidden py-4 border-y border-orange-400">
+        <div class="marquee text-white font-black uppercase text-sm italic">
+            <span>SALE -70% • НОВАЯ КОЛЛЕКЦИЯ • БЕСПЛАТНАЯ ДОСТАВКА • G-SPORT ELITE • NO PAIN NO GAIN • ЛУЧШЕЕ КАЧЕСТВО • </span>
+            <span>SALE -70% • НОВАЯ КОЛЛЕКЦИЯ • БЕСПЛАТНАЯ ДОСТАВКА • G-SPORT ELITE • NO PAIN NO GAIN • ЛУЧШЕЕ КАЧЕСТВО • </span>
+        </div>
+    </div>
+
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="flex gap-6 items-center reveal">
+                <div class="text-5xl text-orange-500 font-black italic">01</div>
+                <div>
+                    <h4 class="font-black uppercase text-sm">Гарантия 2 года</h4>
+                    <p class="text-zinc-400 text-xs mt-1">Только сертифицированное оборудование.</p>
+                </div>
+            </div>
+            <div class="flex gap-6 items-center reveal">
+                <div class="text-5xl text-orange-500 font-black italic">02</div>
+                <div>
+                    <h4 class="font-black uppercase text-sm">Своя логистика</h4>
+                    <p class="text-zinc-400 text-xs mt-1">Доставка в день заказа по всей стране.</p>
+                </div>
+            </div>
+            <div class="flex gap-6 items-center reveal">
+                <div class="text-5xl text-orange-500 font-black italic">03</div>
+                <div>
+                    <h4 class="font-black uppercase text-sm">Кэшбэк 15%</h4>
+                    <p class="text-zinc-400 text-xs mt-1">Бонусные баллы за каждую покупку.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto py-10 px-6">
+        <div class="flex justify-between items-end mb-16">
+            <h2 class="text-5xl font-black uppercase tracking-tighter italic">Хиты продаж</h2>
+            <div class="h-1 flex-1 bg-zinc-100 mx-10 mb-3 hidden lg:block"></div>
+            <span class="text-zinc-400 font-bold uppercase text-[10px] tracking-[0.3em]">Season 2026</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="product-card p-4 border border-zinc-100 reveal">
+                <div class="absolute top-4 left-4 z-20 bg-black text-white text-[9px] font-black px-3 py-1 uppercase rounded-full">New</div>
+                <img src="https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?q=80&w=800" class="w-full aspect-square object-cover rounded-xl mb-4 transition duration-500" alt="Гантели">
+                <h3 class="font-black text-sm uppercase">Гантели Hex Black</h3>
+                <div class="flex justify-between items-center mt-6">
+                    <span class="font-black text-2xl text-zinc-900">5 600 ₸</span>
+                    <button onclick="addToCart('Гантели Hex Black', 5600)" class="bg-zinc-900 text-white w-12 h-12 rounded-full hover:bg-orange-600 transition shadow-lg">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card p-4 border border-zinc-100 reveal">
+                <div class="absolute top-4 left-4 z-20 bg-orange-600 text-white text-[9px] font-black px-3 py-1 uppercase rounded-full">Hit</div>
+                <img src="https://images.unsplash.com/photo-1583473848882-f9a5bc7fd2ee?q=80&w=800" class="w-full aspect-square object-cover rounded-xl mb-4" alt="Перчатки">
+                <h3 class="font-black text-sm uppercase">Перчатки Pro Boxing</h3>
+                <div class="flex justify-between items-center mt-6">
+                    <span class="font-black text-2xl text-zinc-900">20 000 ₸</span>
+                    <button onclick="addToCart('Перчатки Pro Boxing', 20000)" class="bg-zinc-900 text-white w-12 h-12 rounded-full hover:bg-orange-600 transition shadow-lg">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card p-4 border border-zinc-100 reveal">
+                <img src="хтх.jpeg" class="w-full aspect-square object-cover rounded-xl mb-4" alt="Кимоно">
+                <h3 class="font-black text-sm uppercase">Кимоно Адидас</h3>
+                <div class="flex justify-between items-center mt-6">
+                    <span class="font-black text-2xl text-zinc-900">40 000 ₸</span>
+                    <button onclick="addToCart('Кимоно Master 500', 40000)" class="bg-zinc-900 text-white w-12 h-12 rounded-full hover:bg-orange-600 transition shadow-lg">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card p-4 border border-zinc-100 reveal">
+                <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800" class="w-full aspect-square object-cover rounded-xl mb-4" alt="Штанга">
+                <h3 class="font-black text-sm uppercase">Штанга  </h3>
+                <div class="flex justify-between items-center mt-6">
+                    <span class="font-black text-2xl text-zinc-900">50 000 ₸</span>
+                    <button onclick="addToCart('Гриф Olympic Gold', 50000)" class="bg-zinc-900 text-white w-12 h-12 rounded-full hover:bg-orange-600 transition shadow-lg">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="trainers" class="bg-zinc-950 py-32 px-6 text-white overflow-hidden relative">
+        <div class="absolute top-0 right-0 opacity-10 text-[200px] font-black italic select-none pointer-events-none">TEAM</div>
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black uppercase mb-20 text-center italic tracking-widest"><span class="text-orange-500">Профессиональный</span> Тренеры</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-20">
+                <div class="text-center group reveal">
+                    <div class="w-56 h-72 mx-auto overflow-hidden border-b-8 border-orange-600 mb-8 grayscale group-hover:grayscale-0 transition duration-700 shadow-2xl rotate-2 group-hover:rotate-0">
+                        <img src="зззз.jpeg" class="w-full h-full object-cover scale-110 group-hover:scale-100 transition duration-700" alt="Елдос Сметов">
+                    </div>
+                    <h4 class="font-black text-2xl uppercase italic">Елдос Сметов</h4>
+                    <p class="text-orange-500 text-[10px] font-black tracking-widest mt-2 uppercase">Тренер Дзюдо</p>
+                </div>
+                <div class="text-center group reveal">
+                    <div class="w-56 h-72 mx-auto overflow-hidden border-b-8 border-orange-600 mb-8 grayscale group-hover:grayscale-0 transition duration-700 shadow-2xl -rotate-2 group-hover:rotate-0">
+                        <img src="уууумк.jpeg" class="w-full h-full object-cover scale-110 group-hover:scale-100 transition duration-700" alt="Айтым Жакупов">
+                    </div>
+                    <h4 class="font-black text-2xl uppercase italic">Айтым Жакупов</h4>
+                    <p class="text-orange-500 text-[10px] font-black tracking-widest mt-2 uppercase">Фитнес тренер</p>
+                </div>
+                <div class="text-center group reveal">
+                    <div class="w-56 h-72 mx-auto overflow-hidden border-b-8 border-orange-600 mb-8 grayscale group-hover:grayscale-0 transition duration-700 shadow-2xl rotate-2 group-hover:rotate-0">
+                        <img src="хзхзлщл.jpeg" class="w-full h-full object-cover" alt="Ислам Махачев">
+                    </div>
+                    <h4 class="font-black text-2xl uppercase italic">Ислам Махачев</h4>
+                    <p class="text-orange-500 text-[10px] font-black tracking-widest mt-2 uppercase">Профессиональный ММА</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="py-24 bg-zinc-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-16 gap-8">
+                <div>
+                    <h2 class="text-5xl font-black uppercase tracking-tighter italic">Отзывы товара</h2>
+                    <p class="text-zinc-500 mt-4 font-medium">Более 5000 довольных клиентов по всей стране</p>
+                </div>
+                <button onclick="openReviewModal()" class="bg-zinc-900 text-white px-8 py-4 font-black uppercase text-xs tracking-widest hover:bg-orange-600 transition shadow-xl shrink-0">
+                    Оставить отзыв
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="reviews-container">
+                <div class="bg-white p-8 border border-zinc-100 rounded-2xl shadow-sm reveal">
+                    <div class="flex text-orange-500 mb-4 gap-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-zinc-600 italic mb-6">"Заказал гантели. Качество пушка, резина не воняет, в руке лежат идеально. Доставили очень быстро!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-zinc-200 rounded-full flex items-center justify-center font-black text-zinc-400">АБ</div>
+                        <div>
+                            <h4 class="font-black uppercase text-xs">Арман Батыров</h4>
+                            <p class="text-[10px] text-zinc-400 uppercase tracking-widest">Купил: Гантели </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 border border-zinc-100 rounded-2xl shadow-sm reveal">
+                    <div class="flex text-orange-500 mb-4 gap-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-zinc-600 italic mb-6">"Кимоно Адидас очень плотное, после стирки не село. Для соревнований — то что нужно. Магазину рахмет за сервис."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-zinc-200 rounded-full flex items-center justify-center font-black text-zinc-400">МК</div>
+                        <div>
+                            <h4 class="font-black uppercase text-xs">Марат Касымов</h4>
+                            <p class="text-[10px] text-zinc-400 uppercase tracking-widest">Купил: Кимоно Адидас
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 border border-zinc-100 rounded-2xl shadow-sm reveal">
+                    <div class="flex text-orange-500 mb-4 gap-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                    </div>
+                    <p class="text-zinc-600 italic mb-6">"Брал Штанга. Накатка отличная, хват цепкий. Немного задержали доставку, но в остальном все супер."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-zinc-200 rounded-full flex items-center justify-center font-black text-zinc-400">ДВ</div>
+                        <div>
+                            <h4 class="font-black uppercase text-xs">Дмитрий Волков</h4>
+                            <p class="text-[10px] text-zinc-400 uppercase tracking-widest">Купил: Штанга</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="review-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80" onclick="closeReviewModal()"></div>
+        <div class="relative bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-3xl font-black uppercase mb-4 italic">Ваш отзыв</h2>
+            <div class="flex gap-2 mb-6 text-2xl text-orange-500">
+                <i class="fa-regular fa-star cursor-pointer hover:font-black"></i>
+                <i class="fa-regular fa-star cursor-pointer hover:font-black"></i>
+                <i class="fa-regular fa-star cursor-pointer hover:font-black"></i>
+                <i class="fa-regular fa-star cursor-pointer hover:font-black"></i>
+                <i class="fa-regular fa-star cursor-pointer hover:font-black"></i>
+            </div>
+            <input type="text" placeholder="Ваше имя" class="w-full bg-zinc-50 border border-zinc-200 p-4 rounded-xl mb-4 outline-none">
+            <textarea placeholder="Ваши впечатления от товара..." rows="4" class="w-full bg-zinc-50 border border-zinc-200 p-4 rounded-xl mb-6 outline-none"></textarea>
+            <button onclick="closeReviewModal()" class="w-full bg-zinc-900 text-white py-4 font-black uppercase tracking-widest rounded-xl hover:bg-orange-600 transition shadow-xl">Опубликовать</button>
+        </div>
+    </div>
+
+    <div id="toast" class="bg-zinc-900 text-white p-6 shadow-[0_0_50px_rgba(234,88,12,0.3)] border-b-4 border-orange-600 rounded-2xl w-80">
+        <div class="flex items-center gap-4">
+            <div class="bg-orange-600 p-3 rounded-full animate-bounce"><i class="fa-solid fa-bolt text-sm"></i></div>
+            <div>
+                <p class="text-xs font-black uppercase tracking-widest">Добавлено!</p>
+                <p class="text-[10px] text-zinc-400 mt-1">Проверьте корзину</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-zinc-900 py-20 px-6 text-center text-zinc-500 border-t border-zinc-800">
+        <div class="text-3xl font-black italic text-orange-500 mb-8 tracking-tighter">G-SPORT</div>
+        <div class="flex justify-center gap-8 mb-10 text-xl">
+            <i class="fa-brands fa-instagram hover:text-white transition cursor-pointer"></i>
+            <i class="fa-brands fa-vk hover:text-white transition cursor-pointer"></i>
+            <i class="fa-brands fa-telegram hover:text-white transition cursor-pointer"></i>
+        </div>
+        <p class="text-[10px] font-black uppercase tracking-[0.5em]">© 2026 G-SPORT • LIMITLESS POWER</p>
+    </footer>
+
+    <script>
+        // Логика корзины
+        let cart = [];
+        let total = 0;
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+            setTimeout(() => overlay.classList.toggle('opacity-0'), 10);
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            total += price;
+            updateUI();
+            
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-total').innerText = total.toLocaleString() + ' ₸';
+            
+            const list = document.getElementById('cart-items-list');
+            if(cart.length === 0) {
+                list.innerHTML = '<p class="text-zinc-400 italic text-center py-10">Тут пока пусто...</p>';
+            } else {
+                list.innerHTML = cart.map((item, index) => `
+                    <div class="flex justify-between items-center bg-zinc-50 p-4 rounded-xl">
+                        <div>
+                            <p class="font-black uppercase text-[10px]">${item.name}</p>
+                            <p class="text-orange-600 font-bold text-xs">${item.price.toLocaleString()} ₸</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-zinc-300 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFromCart(index) {
+            total -= cart[index].price;
+            cart.splice(index, 1);
+            updateUI();
+        }
+
+        // Функции модалок
+        function openCallback() { document.getElementById('callback-modal').style.display = 'flex'; }
+        function closeCallback() { document.getElementById('callback-modal').style.display = 'none'; }
+        
+        function openReviewModal() { document.getElementById('review-modal').style.display = 'flex'; }
+        function closeReviewModal() { document.getElementById('review-modal').style.display = 'none'; }
+
+        // Скролл анимация (Reveal)
+        function reveal() {
+            let reveals = document.querySelectorAll(".reveal");
+            reveals.forEach(el => {
+                let rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100) {
+                    el.classList.add("active");
+                }
+            });
+        }
+        window.addEventListener("scroll", reveal);
+        window.addEventListener("load", reveal);
+    </script>
+</body>
+</html>
